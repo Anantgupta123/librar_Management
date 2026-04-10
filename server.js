@@ -1,12 +1,12 @@
-import dotenv from "dotenv";
-import app from "./src/app.js"
-import connectDB from "./src/db/db.js"
-import http from "http"
+const dotenv = require("dotenv")
+const app = require("./src/app.js");
+const connectDB = require("./src/db/db.js")
+
 
 dotenv.config()
+
 connectDB()
 
-
-app.listen(3000 ,()=>{
-    console.log("Server is created to successfully")
+app.listen(3000,()=>{
+    console.log("Server is connected to send")
 })

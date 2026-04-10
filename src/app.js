@@ -1,24 +1,25 @@
-import express, { json } from "express"
-import cors from "cors";
+//All packages from download are import
+const express = require("express")
+const cookirParser = require("cookie-parser")
+
+
+const app = express();
+
+
+//use of all packges
+app.use(express.json())
+app.use(cookirParser())
+
+
+//app api import here
+const authRoute = require("./routes/auth.route.js")
+
+
+//use of all api key here
+app.use("/api/auth",authRoute)
 
 
 
-const app  = express()
-
-app.use(express.json({limit:"4mb"}))
-app.use(cors())
 
 
-
-app.get("/",(req,res)=>{
-    res.send("Anant gupta doing some thing but can't do any thnig")
-})
-
-
-
-
-
-
-
-export default app
-
+module.exports = app
