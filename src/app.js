@@ -13,10 +13,12 @@ app.use(cookirParser())
 
 //app api import here
 const authRoute = require("./routes/auth.route.js")
+const bookRoute = require("./routes/book.route.js")
 
 
 //use of all api key here
 app.use("/api/auth",authRoute)
+app.use("/api/book",bookRoute)
 
 
 
