@@ -1,5 +1,6 @@
 const bookModel = require("../models/book.model.js");
 const userModel = require("../models/user.model.js")
+const bookIssueModel = require("../models/bookissue.model.js")
 
 
 async function createBook(req,res){
@@ -140,11 +141,118 @@ async function getAllUser(req,res){
    }
 }
 
+//Brain of this project
+async function bookIssue(req,res){
+
+   try {
+    const {email, bookId} = req.body;
+ 
+    const user = await userModel.findOne({email});
+
+    const book = await bookModel.findById(bookId)
+
+    if(!user || !book){
+        return res.status(404).json({
+            message:"book or user some one is wrong or missing please check"
+        })
+    }
+
+    if(book.availableBook <= 0){
+
+        return res.status(400).json({
+            message:"This book currently unavlable"
+        })
+
+    }
+
+    const bookAlredysend = await bookIssueModel.findOne({
+        userId:user._id,
+        bookId:book._id
+    })
+
+    if(bookAlredysend){
+        return res.status(400).json({
+         message:"Bor have alredy one book"
+        })
+    }
+
+    const sendBook = await bookIssueModel.create({
+        userId:user._id,
+        bookId:book._id
+
+    })
+
+    book.availableBook -=1;
+    await book.save()
+
+
+    res.status(200).json({
+        message:"Book is send successfully",
+        book:book.title,
+        user:user.name
+    })
+
+   } catch (error) {
+
+    console.log("some went wrong in book controller line 153",error)
+    
+   } 
+
+
+
+}
+
+async function booksfind(req,res){
+
+    try {
+        
+        const {email} = req.body ; 
+
+        const user = await userModel.findOne({email})
+
+        if(!user){
+            return res.status(400).json({
+                message:"user is not found"
+            })
+        }
+
+        const books = await bookIssueModel
+        .find({userId:user._id})
+        .populate("bookId","title")
+
+        
+        if(!books){
+            return res.status(400).json({
+                message:"This user don't have book"
+            })
+        }
+
+        const title = books.map(b => b.bookId.title);
+
+        res.status(200).json({
+            message:"User all book",
+            name:user.name,
+            book:title,
+            total:books.length
+        })
+
+
+    } catch (error) {
+
+        console.log("some went rong in line 211 controller",error)
+        
+    }
+
+    
+}
+
 
 module.exports = {
     createBook,
     getAllBook,
     updateBookDetail,
     deleteBook,
-    getAllUser
+    getAllUser,
+    bookIssue,
+    booksfind
 }

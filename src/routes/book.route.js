@@ -19,6 +19,10 @@ router.delete("/:id",authMiddleware.verifyadmin,bookController.deleteBook)
 
 router.get("/user",authMiddleware.verifyUser,bookController.getAllUser)
 
+router.post("/send",authMiddleware.verifyadmin,bookController.bookIssue)
+
+router.post("/getbook",authMiddleware.verifyUser,bookController.booksfind)
+
 
 
 module.exports = router
